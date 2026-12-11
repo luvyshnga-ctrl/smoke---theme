@@ -1,20 +1,13 @@
-name: Build APK
-on: [push, workflow_dispatch]
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 17
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
-      - run: unzip SmokeTheme.zip
-      - run: gradle -p SmokeTheme assembleDebug
-      - uses: actions/upload-artifact@v4
-        with:
-          name: SmokeTheme-apk
-          path: SmokeTheme/app/build/outputs/apk/debug/app-debug.apk
+# Smoke: a black minimalist home screen for Android 7+
+
+## Build the APK
+With GitHub: put these files in a repository (keep the folders, including .github).
+Open Actions > Build APK, wait for the run, download SmokeTheme-apk and unzip it.
+
+With Android Studio: open this folder, then Build > Build APK(s).
+
+## Use it
+1. Install the APK (allow installs from this source when asked).
+2. Open Smoke, hold an empty spot, choose "Choose default home app", pick Smoke.
+3. Hold an empty spot again to set the smoke wallpaper.
+4. In All apps, hold an app to add it to home (hold again to remove).
