@@ -1,0 +1,49 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Arrange files
+        run: |
+          main=app/src/main
+          mkdir -p $main/java/com/smoke/theme $main/res/drawable $main/res/drawable-nodpi $main/res/values
+          cp AndroidManifest.xml $main/
+          cp MainActivity.java $main/java/com/smoke/theme/
+          cp icon.xml $main/res/drawable/
+          cp smoke.png $main/res/drawable-nodpi/
+          cp styles.xml $main/res/values/
+          cat > settings.gradle <<'EOF'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositories { google(); mavenCentral() } }
+          rootProject.name = "SmokeTheme"
+          include ':app'
+          EOF
+          echo "plugins { id 'com.android.application' version '8.7.3' apply false }" > build.gradle
+          cat > app/build.gradle <<'EOF'
+          plugins { id 'com.android.application' }
+          android {
+              namespace 'com.smoke.theme'
+              compileSdk 35
+              defaultConfig {
+                  applicationId 'com.smoke.theme'
+                  minSdk 24
+                  targetSdk 34
+                  versionCode 1
+                  versionName '1.0'
+              }
+          }
+          EOF
+      - run: gradle assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SmokeTheme-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
